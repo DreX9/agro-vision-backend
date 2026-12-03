@@ -207,29 +207,37 @@ export class PrismaUsuarioRepository implements IUsuarioRepositorio {
   }
 
   /**
-   * @description Genera el código correlativo de empleado según su rol funcional (OP-001, AD-001, AG-001, SU-001).
+   * @description Genera el código correlativo de empleado:
+   * [O|A|S|G] + [Año inscripción] + [3 primeros dígitos DNI] + [Correlativo 01..99].
    */
-  async generarSiguienteCodigoEmpleado(rol: string): Promise<string> {
+  async generarSiguienteCodigoEmpleado(
+    rol: string,
+    numeroDocumento?: string | null,
+  ): Promise<string> {
     const prefijos: Record<string, string> = {
-      ADMINISTRADOR: 'AD',
-      AGRONOMO: 'AG',
-      SUPERVISOR: 'SU',
-      OPERADOR: 'OP',
+      OPERADOR: 'O',
+      ADMINISTRADOR: 'A',
+      SUPERVISOR: 'S',
+      AGRONOMO: 'G',
     };
-    const prefijo = prefijos[rol] || 'EM';
+    const letra = prefijos[rol] || 'E';
+    const anio = new Date().getFullYear();
+    const dniLimpio = (numeroDocumento || '').replace(/\D/g, '');
+    const tresDigitosDni = dniLimpio.slice(0, 3).padStart(3, '0');
+    const prefijoAnio = `${letra}${anio}`;
 
     const usuariosConPrefijo = await this.prisma.usuario.findMany({
       where: {
-        codigoEmpleado: { startsWith: `${prefijo}-` },
+        codigoEmpleado: { startsWith: prefijoAnio },
       },
       select: { codigoEmpleado: true },
     });
 
     let maxNumero = 0;
     for (const u of usuariosConPrefijo) {
-      if (u.codigoEmpleado) {
-        const parteNumerica = u.codigoEmpleado.replace(`${prefijo}-`, '');
-        const num = parseInt(parteNumerica, 10);
+      if (u.codigoEmpleado && u.codigoEmpleado.length >= 10) {
+        const correlativoStr = u.codigoEmpleado.slice(-2);
+        const num = parseInt(correlativoStr, 10);
         if (!isNaN(num) && num > maxNumero) {
           maxNumero = num;
         }
@@ -237,7 +245,7 @@ export class PrismaUsuarioRepository implements IUsuarioRepositorio {
     }
 
     const siguiente = maxNumero + 1;
-    return `${prefijo}-${String(siguiente).padStart(3, '0')}`;
+    return `${prefijoAnio}${tresDigitosDni}${String(siguiente).padStart(2, '0')}`;
   }
 }
 

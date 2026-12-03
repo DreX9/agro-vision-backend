@@ -41,9 +41,13 @@ export class UsuarioSesionDto {
   @ApiProperty({ example: 900, description: 'Tiempo de vida del token en segundos' })
   expiraEn: number;
 
+  @ApiProperty({ example: false, required: false, description: 'Indica si es primer acceso con contraseña temporal' })
+  requiereCambioPassword?: boolean;
+
   static crear(
     usuario: Usuario,
     tokens: { accessToken: string; refreshToken: string; expiraEn: number },
+    requiereCambioPassword = false,
   ): UsuarioSesionDto {
     const dto = new UsuarioSesionDto();
     dto.id = usuario.id;
@@ -58,6 +62,7 @@ export class UsuarioSesionDto {
     dto.accessToken = tokens.accessToken;
     dto.refreshToken = tokens.refreshToken;
     dto.expiraEn = tokens.expiraEn;
+    dto.requiereCambioPassword = requiereCambioPassword;
     return dto;
   }
 }

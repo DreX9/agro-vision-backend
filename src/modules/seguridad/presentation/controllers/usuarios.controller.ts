@@ -62,8 +62,14 @@ export class UsuariosController {
    */
   @Get('siguiente-codigo')
   @ApiOperation({ summary: 'Obtener siguiente código correlativo de empleado según rol' })
-  async obtenerSiguienteCodigo(@Query('rol') rol: string = 'OPERADOR'): Promise<{ siguienteCodigo: string }> {
-    const siguienteCodigo = await this.usuarioRepositorio.generarSiguienteCodigoEmpleado(rol.toUpperCase());
+  async obtenerSiguienteCodigo(
+    @Query('rol') rol: string = 'OPERADOR',
+    @Query('dni') dni?: string,
+  ): Promise<{ siguienteCodigo: string }> {
+    const siguienteCodigo = await this.usuarioRepositorio.generarSiguienteCodigoEmpleado(
+      rol.toUpperCase(),
+      dni,
+    );
     return { siguienteCodigo };
   }
 

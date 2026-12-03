@@ -74,7 +74,19 @@ export class IniciarSesionCasoUso {
       rol: usuario.rol,
     });
 
+    const limpiar = (txt: string) =>
+      txt
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-zA-Z0-9]/g, '')
+        .toLowerCase();
+    const primeraLetraNombre = limpiar(usuario.nombres.trim().split(/\s+/)[0] || '').charAt(0) || 'u';
+    const primerApellido = limpiar(usuario.apellidos.trim().split(/\s+/)[0] || '') || 'agro';
+    const dni3 = (usuario.numeroDocumento || '').replace(/\D/g, '').slice(0, 3).padStart(3, '0');
+    const passwordInicial = `${primeraLetraNombre}${primerApellido}${dni3}`;
+    const requiereCambioPassword = comando.password === passwordInicial;
+
     this.logger.log(`Inicio de sesión exitoso para: ${usuario.correo} (${usuario.rol})`);
-    return Result.ok(UsuarioSesionDto.crear(usuario, tokens));
+    return Result.ok(UsuarioSesionDto.crear(usuario, tokens, requiereCambioPassword));
   }
 }

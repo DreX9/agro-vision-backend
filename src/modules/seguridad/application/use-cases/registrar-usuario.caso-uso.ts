@@ -49,7 +49,10 @@ export class RegistrarUsuarioCasoUso {
 
     let codigoEmpleado = comando.codigoEmpleado?.trim();
     if (!codigoEmpleado) {
-      codigoEmpleado = await this.usuarioRepositorio.generarSiguienteCodigoEmpleado(comando.rol);
+      codigoEmpleado = await this.usuarioRepositorio.generarSiguienteCodigoEmpleado(
+        comando.rol,
+        comando.numeroDocumento,
+      );
       this.logger.log(`Código de empleado autogenerado para rol ${comando.rol}: ${codigoEmpleado}`);
     }
 
